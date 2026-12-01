@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ГосНомер: Рулетка — PC версия v25</title>
+<title>ГосНомер: Рулетка — PC версия v26</title>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; color:#fff; font-family:'Segoe UI',Tahoma,sans-serif;
@@ -201,6 +201,9 @@
   .r-result.exclusive .r-result-name { color:#ffd257; text-shadow:0 0 16px rgba(255,210,87,.6); }
   .r-close { display:block; margin:8px auto 12px; padding:9px 34px; border-radius:10px; font-weight:900; letter-spacing:1px;
     background:linear-gradient(180deg,#ffd257,#c48a00); color:#221a00; border:1px solid #fff0b8; }
+  .r-actions{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px auto 12px;padding:0 10px;}
+  .r-actions .r-close{margin:0;flex:1;max-width:230px;}
+  .r-close.sell{background:linear-gradient(180deg,#d95866,#7a1f2b) !important;color:#fff !important;border-color:#000 !important;}
   .r-close:disabled { opacity:.35; }
   .r-close.ready { animation:glow 1.1s infinite alternate; }
   .prime-overlay { display:none; position:fixed; inset:0; z-index:50; align-items:center; justify-content:center;
@@ -1263,6 +1266,8 @@
   .mood-panic{color:#e07a86 !important;border-color:var(--wine) !important;background:rgba(155,44,58,.12) !important;}
   .mood-calm{color:var(--brass) !important;border-color:var(--brass2) !important;}
   .market-news{font-family:var(--mono);font-size:10px;letter-spacing:.4px;color:var(--dim);margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);}
+  .market-log{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px;}
+  .market-log-row{font-family:var(--mono);font-size:9.5px;color:var(--brass);letter-spacing:.3px;}
   #marketChart{filter:drop-shadow(0 0 9px rgba(217,164,65,.3));}
   /* ранги и достижения */
   .ranks{background:linear-gradient(180deg,#0f1c18,#0b1512) !important;border:1px solid var(--line) !important;border-radius:12px !important;padding:10px 12px !important;}
@@ -1323,7 +1328,7 @@
 </head>
 <body data-screen="spin">
 <div class="sidebar">
-  <div class="brand">ГОСНОМЕР<small>ART DECO v25</small></div>
+  <div class="brand">ГОСНОМЕР<small>ART DECO v26</small></div>
   <button class="side-btn active" data-go="spin">🏠 Крутка</button>
   <button class="side-btn" data-go="market">📈 Рынок</button>
   <button class="side-btn" data-go="dealers">🚗 Дилеры</button>
@@ -1410,6 +1415,7 @@
       <svg id="marketChart" viewBox="0 0 520 110" preserveAspectRatio="none"></svg>
       <div class="muted" style="margin-top:4px">Цены в коллекции и гараже меняются вместе с рынком. Продавай на пике.</div>
       <div class="market-news" id="marketNews">Торги открыты. Следи за настроением рынка.</div>
+      <div class="market-log" id="marketLog"></div>
     </div>
   </section>
 
@@ -1531,7 +1537,10 @@
     <div class="r-result" id="rResult">
       <div class="r-result-name">Крути — и узнаешь машину</div>
     </div>
-    <button class="r-close" id="rClose">ЗАБРАТЬ</button>
+    <div class="r-actions">
+      <button class="r-close sell" id="rSell" disabled>ПРОДАТЬ СРАЗУ</button>
+      <button class="r-close" id="rClose" disabled>ЗАБРАТЬ</button>
+    </div>
     <div class="r-hazard bottom"></div>
   </div>
 </div>
@@ -1623,7 +1632,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='25.0';
+const APP_VERSION='26.0';
 const PROF_KEY='nomerspin_pc_v8_profiles', CUR_KEY='nomerspin_pc_v8_current';
 const SPIN_COST=10000, PRICE_RARE=50000, PRICE_EPIC=200000;
 const RANGES={COMMON:[1000,5000],RARE:[5000,30000],EPIC:[30000,150000],LEGENDARY:[150000,500000],GOV:[500000,1000000],PRIME:[1000000,3000000]};
@@ -1681,11 +1690,7 @@ const DEALERS=[
   ]}
 ];
 const EXCLUSIVE_CARS=[
-  {id:'bmw_toilet',name:'Туалет BMW',ico:'🚽',price:25000000,weight:40},
-  {id:'delorean',name:'Delorean DMC-12',ico:'🚘',price:50000000,weight:25},
-  {id:'agera',name:'Koenigsegg Agera',ico:'🏎',price:100000000,weight:15},
-  {id:'jesko',name:'Koenigsegg Jesko',ico:'🏎',price:120000000,weight:12},
-  {id:'matiz',name:'Daewoo Matiz',ico:'🥇',price:500000000,weight:8,gold:true}
+  {id:'matiz',name:'Daewoo Matiz',ico:'🥇',price:500000000,weight:100,gold:true}
 ];
 const CAR_SPIN_COST=1000000;
 const PHONE_COST=5000;
@@ -1697,14 +1702,17 @@ const PHONE_RARITIES=[
   {id:'diamond', name:'Бриллиантовые', color:'#ff5ec4', min:2000000, max:15000000}
 ];
 const UNIQUE_CARS=[
-  {id:'toilet_bmw',name:'Туалет BMW',ico:'🚽',price:25000000,gold:false,joke:'Самый дорогой санузел в гараже'},
-  {id:'matiz_gold',name:'Золотой Matiz',ico:'🥇',price:500000000,gold:true,joke:'Маленький, но очень дорогой'},
-  {id:'shashlyk',name:'Шашлыкомобиль',ico:'🍢',price:35000000,gold:false,joke:'Машина с мангалом вместо багажника'},
-  {id:'niva_moon',name:'Нива на Луне',ico:'🌕',price:60000000,gold:false,joke:'Проходимость вне земных координат'},
-  {id:'copter_lada',name:'Лада-вертолёт',ico:'🚁',price:75000000,gold:false,joke:'Пробки больше не проблема'},
-  {id:'unicorn_zaz',name:'Запорожец-единорог',ico:'🦄',price:45000000,gold:false,joke:'Радужный выхлоп и рог'},
-  {id:'tractor_vip',name:'Трактор VIP',ico:'🚜',price:55000000,gold:false,joke:'Поле — это новая трасса'},
-  {id:'kopeika_turbo',name:'Копейка Turbo',ico:'🏎',price:80000000,gold:false,joke:'Ветеран с турбиной от+F1'}
+  {id:'bmw_toilet',name:'Туалет BMW',ico:'🚽',price:25000000,weight:12,gold:false,joke:'Самый дорогой санузел в гараже'},
+  {id:'delorean',name:'Delorean DMC-12',ico:'🚘',price:50000000,weight:10,gold:false,joke:'Машина времени с номером из будущего'},
+  {id:'agera',name:'Koenigsegg Agera',ico:'🏎',price:100000000,weight:8,gold:false,joke:'Гиперкар, который не догнать'},
+  {id:'jesko',name:'Koenigsegg Jesko',ico:'🏎',price:120000000,weight:6,gold:false,joke:'Скорость выше здравого смысла'},
+  {id:'matiz_gold',name:'Золотой Matiz',ico:'🥇',price:500000000,weight:4,gold:true,joke:'Маленький, но очень дорогой'},
+  {id:'shashlyk',name:'Шашлыкомобиль',ico:'🍢',price:35000000,weight:12,gold:false,joke:'Машина с мангалом вместо багажника'},
+  {id:'niva_moon',name:'Нива на Луне',ico:'🌕',price:60000000,weight:12,gold:false,joke:'Проходимость вне земных координат'},
+  {id:'copter_lada',name:'Лада-вертолёт',ico:'🚁',price:75000000,weight:10,gold:false,joke:'Пробки больше не проблема'},
+  {id:'unicorn_zaz',name:'Запорожец-единорог',ico:'🦄',price:45000000,weight:12,gold:false,joke:'Радужный выхлоп и рог'},
+  {id:'tractor_vip',name:'Трактор VIP',ico:'🚜',price:55000000,weight:10,gold:false,joke:'Поле — это новая трасса'},
+  {id:'kopeika_turbo',name:'Копейка Turbo',ico:'🏎',price:80000000,weight:10,gold:false,joke:'Ветеран с турбиной от+F1'}
 ];
 const uniq=s=>Object.keys(s.collection).length;
 const hasExclusive=(s,id)=>(s.garage||[]).some(c=>c.exclusiveId===id);
@@ -1788,9 +1796,9 @@ function checkAchievements(){
   renderAchievements();
   unlocked.forEach((a,i)=>setTimeout(()=>{toast('🏅 ДОСТИЖЕНИЕ: '+a.name+' · +'+fmt(a.reward)+' ₽');sfx('ach');},i*650));
 }
-const DEF={name:'Игрок 1',spins:0,pity:0,collection:{},daily:'',last:null,hist:[],farm:{rare:0,epic:0,gov:0},rare:0,legendary:0,gov:0,prime:0,zov:0,tck:0,sold:0,earned:0,carsBought:0,carsSold:0,platesAssigned:0,carSpins:0,exclusivesFound:0,jobLast:0,phones:[],lastPhone:null,garage:[],favorites:[],carFavorites:[],title:'',market:{mult:1,history:[100],lastTick:Date.now(),mood:'calm',moodTicks:0,news:'',events:0},cash:20000,customRegions:[],settings:{sound:true,speed:55,history:true,autoDups:false,autoCommon:false,autoAll:false,sort:'rarity'},achievements:{},slowmos:0,phonesBought:0,phoneFavorites:[]};
+const DEF={name:'Игрок 1',spins:0,pity:0,collection:{},daily:'',last:null,hist:[],farm:{rare:0,epic:0,gov:0},rare:0,legendary:0,gov:0,prime:0,zov:0,tck:0,sold:0,earned:0,carsBought:0,carsSold:0,platesAssigned:0,carSpins:0,exclusivesFound:0,jobLast:0,phones:[],lastPhone:null,garage:[],favorites:[],carFavorites:[],title:'',market:{mult:1,history:[100],lastTick:Date.now(),mood:'calm',moodTicks:0,news:'',events:0,log:[]},cash:20000,customRegions:[],settings:{sound:true,speed:55,history:true,autoDups:false,autoCommon:false,autoAll:false,sort:'rarity'},achievements:{},slowmos:0,phonesBought:0,phoneFavorites:[]};
 function newState(name){const s=JSON.parse(JSON.stringify(DEF));s.name=name;s.market.lastTick=Date.now();return s;}
-function hydrate(s){const out=Object.assign(JSON.parse(JSON.stringify(DEF)),s||{});out.farm=Object.assign({},DEF.farm,out.farm);out.settings=Object.assign({},DEF.settings,out.settings);out.market=Object.assign({},DEF.market,out.market);out.garage=(out.garage||[]).map(c=>{if(c.basePrice==null)c.basePrice=Math.max(1,Math.round((c.price||0)/(c.plateMx||1)));c.price=Math.round(c.basePrice*(c.plateMx||1));return c;});out.favorites=out.favorites||[];out.carFavorites=out.carFavorites||[];out.hist=out.hist||[];out.customRegions=out.customRegions||[];out.achievements=out.achievements||{};out.slowmos=out.slowmos||0;out.phonesBought=out.phonesBought||0;out.phoneFavorites=out.phoneFavorites||[];return out;}
+function hydrate(s){const out=Object.assign(JSON.parse(JSON.stringify(DEF)),s||{});out.farm=Object.assign({},DEF.farm,out.farm);out.settings=Object.assign({},DEF.settings,out.settings);out.market=Object.assign({},DEF.market,out.market);out.market.log=out.market.log||[];out.garage=(out.garage||[]).map(c=>{if(c.basePrice==null)c.basePrice=Math.max(1,Math.round((c.price||0)/(c.plateMx||1)));c.price=Math.round(c.basePrice*(c.plateMx||1));return c;});out.favorites=out.favorites||[];out.carFavorites=out.carFavorites||[];out.hist=out.hist||[];out.customRegions=out.customRegions||[];out.achievements=out.achievements||{};out.slowmos=out.slowmos||0;out.phonesBought=out.phonesBought||0;out.phoneFavorites=out.phoneFavorites||[];return out;}
 let profiles={};
 try{profiles=JSON.parse(localStorage.getItem(PROF_KEY))||{}}catch(e){profiles={};}
 let current=localStorage.getItem(CUR_KEY)||'p1';
@@ -1876,6 +1884,30 @@ function updateChart(){
   const mm=MOOD[state.market.mood]||MOOD.calm;
   const mob=$('marketMood');if(mob){mob.textContent=mm[0];mob.className='market-mood '+mm[1];}
   if($('marketNews'))$('marketNews').textContent=state.market.news||'Торги идут спокойно. Номера и авто в цене.';
+  const ml=$('marketLog');
+  if(ml){const log=state.market.log||[];ml.innerHTML=log.length?log.map(x=>'<div class="market-log-row">• '+x+'</div>').join(''):'<div class="muted" style="font-size:9.5px">Резких событий пока не было.</div>';}
+}
+const MARKET_EVENTS=[
+  {t:'📈 Дефицит номеров: спрос резко вырос',d:0.14,mood:'boom'},
+  {t:'🏛 Госзакупка: премиум-номера в цене',d:0.10,mood:'boom'},
+  {t:'🚗 Ажиотаж на авторынке: всё дорожает',d:0.12,mood:'boom'},
+  {t:'🏁 Автопробег: спрос на номера вырос',d:0.08,mood:'boom'},
+  {t:'💥 Скандал с номерами: рынок просел',d:-0.12,mood:'panic'},
+  {t:'📉 Паника: все сбрасывают номера',d:-0.15,mood:'panic'},
+  {t:'🧊 Рынок замер: резкое снижение',d:-0.07,mood:'calm'}
+];
+function marketEvent(){
+  const m=state.market,e=pick(MARKET_EVENTS);
+  m.mult=Math.max(0.6,Math.min(1.8,m.mult+e.d));
+  m.mood=e.mood;
+  m.news=e.t+' · '+(e.d>0?'+':'')+Math.round(e.d*100)+'%';
+  m.log=m.log||[];m.log.unshift(m.news);if(m.log.length>5)m.log.pop();
+  m.events=(m.events||0)+1;
+  m.history.push(Math.round(m.mult*1000)/10);if(m.history.length>40)m.history.shift();
+  m.lastTick=Date.now();
+  save();
+  if(!busy)toast(e.t);
+  sfx(e.d>0?'win':'sell');
 }
 function marketDrift(){
   const m=state.market;
@@ -1897,7 +1929,9 @@ function tickMarket(){
     }
   }
   m.mult=Math.max(0.6,Math.min(1.8,m.mult+(Math.random()-0.5+marketDrift())*0.045));
-  m.history.push(Math.round(m.mult*1000)/10);if(m.history.length>40)m.history.shift();m.lastTick=Date.now();save();
+  m.history.push(Math.round(m.mult*1000)/10);if(m.history.length>40)m.history.shift();m.lastTick=Date.now();
+  if(Math.random()<0.18)marketEvent();
+  save();
 }
 function catchUpMarket(){const m=state.market;const elapsed=Math.max(0,Date.now()-(m.lastTick||Date.now()));
   const steps=Math.min(30,Math.floor(elapsed/60000));
@@ -1963,10 +1997,10 @@ function render(){
     else sellCar(+b.dataset.i);});
   $('carSpinBtn').disabled=state.cash<CAR_SPIN_COST;
   const ownedEx=exclusiveCount(state);
-  $('exclusiveCount').textContent='('+ownedEx+'/5)';
+  $('exclusiveCount').textContent='('+ownedEx+'/'+EXCLUSIVE_CARS.length+')';
   $('navExclusive').textContent='🏆 Эксклюзив'+(ownedEx?' ('+ownedEx+')':'');
   const uniqueOwned=UNIQUE_CARS.filter(u=>hasExclusive(state,u.id)).length;
-  $('exclusiveCount').textContent='('+ownedEx+'/5 + ' + uniqueOwned + '/' + UNIQUE_CARS.length + ')';
+  $('exclusiveCount').textContent='('+ownedEx+'/'+EXCLUSIVE_CARS.length+' + ' + uniqueOwned + '/' + UNIQUE_CARS.length + ')';
   $('navExclusive').textContent='💎 Эксклюзив'+(ownedEx+uniqueOwned?' ('+(ownedEx+uniqueOwned)+')':'');
   $('exclusiveList').innerHTML=EXCLUSIVE_CARS.map(ex=>{
     const owned=hasExclusive(state,ex.id);
@@ -2034,7 +2068,7 @@ function spinCar(){if(state.cash<CAR_SPIN_COST){toast('Нужно '+fmt(CAR_SPIN
   state.cash-=CAR_SPIN_COST;state.carSpins++;
   const roll=Math.random()*100;
   let car;
-  if(roll<2){const pool=rnd(2)?EXCLUSIVE_CARS:UNIQUE_CARS;const ex=pickWeighted(pool);const exPrice=4000000+rnd(6000001);const pl=grabPlate(exPrice);
+  if(roll<2){const pool=Math.random()<0.85?UNIQUE_CARS:EXCLUSIVE_CARS;const ex=pickWeighted(pool);const exPrice=4000000+rnd(6000001);const pl=grabPlate(exPrice);
     const isUnique=pool===UNIQUE_CARS;
     car={model:ex.name,modelId:ex.id,plate:pl.plate,region:pl.region,key:pl.key,platePrice:pl.platePrice,plateMod:pl.plateMod,plateMx:pl.plateMx,dealer:isUnique?'unique':'exclusive',price:Math.round(exPrice*(pl.plateMx||1)),basePrice:exPrice,rarity:isUnique?'unique':'exclusive',exclusiveId:ex.id,id:Date.now()+rnd(1000),ico:ex.ico,gold:!!ex.gold};
     state.exclusivesFound++;state.carsBought++;}
@@ -2043,7 +2077,7 @@ function spinCar(){if(state.cash<CAR_SPIN_COST){toast('Нужно '+fmt(CAR_SPIN
     const pl=grabPlate(carPrice);
     car={model:mo.m,modelId:mo.m.toLowerCase().replace(/[^a-z0-9]+/g,'_'),plate:pl.plate,region:pl.region,key:pl.key,platePrice:pl.platePrice,plateMod:pl.plateMod,plateMx:pl.plateMx,dealer:cls,price:Math.round(carPrice*(pl.plateMx||1)),basePrice:carPrice,rarity:cls,exclusiveId:null,id:Date.now()+rnd(1000)};}
   state.garage.unshift(car);save();render();carRoulette(car);beep(true);}
-let rouletteTimer=null;
+let rouletteTimer=null,rouletteCarId=null;
 /* цвета редкостей авто */
 const CAR_RARITY_COLOR={used:'#a9b2c0',new:'#3da5ff',premium:'#ffc400',exclusive:'#ffd400',unique:'#ff3d9a'};
 function carRarityColor(car){
@@ -2151,7 +2185,10 @@ function plateWinFx(p){
 function carRoulette(car){
   const overlay=$('rouletteOverlay'),strip=$('rStrip'),result=$('rResult'),close=$('rClose');
   const big=car.price>=4000000||car.rarity==='exclusive'||car.rarity==='unique'||(car.plateMx||1)>1;
+  const rareCar=car.rarity==='exclusive'||car.rarity==='unique';
   const cc=carRarityColor(car);
+  rouletteCarId=car.id;
+  const sellNow=$('rSell'); if(sellNow)sellNow.disabled=true;
   overlay.classList.add('show');
   overlay.classList.toggle('slow',big);
   overlay.querySelectorAll('.confetti').forEach(e=>e.remove());
@@ -2161,11 +2198,11 @@ function carRoulette(car){
   const pool=[];
   for(let i=0;i<36;i++){
     const r=Math.random();
-    if(r<0.12){const ex=pick(EXCLUSIVE_CARS);pool.push({ico:ex.ico,name:ex.name,ex:true,gold:!!ex.gold});}
+    if(r<0.12){const ep=Math.random()<0.5?EXCLUSIVE_CARS:UNIQUE_CARS;const ex=pick(ep);pool.push({ico:ex.ico,name:ex.name,ex:true,gold:!!ex.gold});}
     else{const d=pick(DEALERS);const mo=pick(d.pool);pool.push({ico:'🚗',name:mo.m,ex:false,gold:false});}
   }
   const targetIndex=30;
-  pool[targetIndex]={ico:car.ico||(car.rarity==='exclusive'?(car.exclusiveId==='bmw_toilet'?'🚽':'🏎'):'🚗'),name:car.model,ex:car.rarity==='exclusive',gold:!!car.gold};
+  pool[targetIndex]={ico:car.ico||(car.rarity==='exclusive'?(car.exclusiveId==='bmw_toilet'?'🚽':'🏎'):'🚗'),name:car.model,ex:rareCar,gold:!!car.gold};
   strip.innerHTML=pool.map((it,i)=>'<div class="r-item'+(it.ex?' ex':'')+(it.gold?' gold':'')+(i===targetIndex&&big?' win':'')+'"><div class="ri-ico">'+it.ico+'</div><div class="ri-name">'+it.name+'</div></div>').join('');
   strip.style.transition='none';strip.style.transform='translateX(0px)';
   void strip.offsetWidth;
@@ -2183,6 +2220,7 @@ function carRoulette(car){
     result.innerHTML='<div class="r-result-name" style="color:'+cc+'">'+(big?'🏆 ':'')+car.model+(car.gold?' · ЗОЛОТОЙ':'')+'</div>'+
       '<div class="r-result-sub">'+fmt(curPrice(car.price))+' ₽ · '+carRarityLabel(car)+'</div>';
     close.disabled=false;close.classList.add('ready');
+    const sellBtn=$('rSell'); if(sellBtn)sellBtn.disabled=false;
     if(big){
       const colors=[cc,'#ffffff',cc,'#ffd400'];
       for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';
@@ -2194,6 +2232,12 @@ function carRoulette(car){
   },dur+120);
 }
 $('rClose').onclick=()=>{$('rouletteOverlay').classList.remove('show');$('rouletteOverlay').classList.remove('slow');clearTimeout(rouletteTimer);cineCloseNow();};
+$('rSell').onclick=()=>{
+  const i=state.garage.findIndex(c=>c.id===rouletteCarId);
+  if(i>=0)sellCar(i);
+  $('rouletteOverlay').classList.remove('show');$('rouletteOverlay').classList.remove('slow');
+  clearTimeout(rouletteTimer);cineCloseNow();
+};
 $('cineOverlay').onclick=cineCloseNow;
 function givePlateBack(c){const oldKey=c.plate+' '+c.region;let e=state.collection[oldKey];
   if(e){e.n++;if((c.plateMx||1)>(e.mx||1)){e.mx=c.plateMx||1;e.m=c.plateMod||null;e.p=c.platePrice||e.p;}}
@@ -2418,11 +2462,11 @@ function makePhone(){
   const byId=id=>PHONE_RARITIES.find(x=>x.id===id);
   const weighted=w=>{let r=Math.random(),acc=0;for(const id in w){acc+=w[id];if(r<acc)return byId(id);}return byId('bronze');};
   let rar;
-  if(pickP.id==='repeat7')rar=weighted({diamond:.35,platinum:.65});
-  else if(pickP.id==='repeat5'||pickP.id==='round')rar=weighted({gold:.70,platinum:.24,diamond:.06});
-  else if(pickP.id==='repeat4'||pickP.id==='palindrome'||pickP.id==='ladder')rar=weighted({silver:.50,gold:.48,platinum:.02});
-  else if(pickP.id==='pairs'||pickP.id==='triples'||pickP.id==='vanity')rar=weighted({bronze:.30,silver:.65,gold:.05});
-  else rar=weighted({bronze:.98,silver:.02});
+  if(pickP.id==='repeat7')rar=weighted({diamond:.08,platinum:.25,gold:.67});
+  else if(pickP.id==='repeat5'||pickP.id==='round')rar=weighted({gold:.90,platinum:.09,diamond:.01});
+  else if(pickP.id==='repeat4'||pickP.id==='palindrome'||pickP.id==='ladder')rar=weighted({silver:.55,gold:.44,platinum:.01});
+  else if(pickP.id==='pairs'||pickP.id==='triples'||pickP.id==='vanity')rar=weighted({bronze:.32,silver:.64,gold:.04});
+  else rar=weighted({bronze:.99,silver:.01});
   let price=rar.min+rnd(rar.max-rar.min+1);
   if(top)price=15000000;
   return {number:phoneFormat(s),pattern:pickP.label,rarity:rar.id,rarityName:rar.name,color:rar.color,price,id:Date.now()+rnd(1000)};
@@ -2720,7 +2764,7 @@ setInterval(()=>{tickMarket();render();renderPhone();},12000);
   });
   syncHud();
   const brand=document.querySelector('.sidebar .brand');
-  if(brand)brand.innerHTML='ГОСНОМЕР<small>ART DECO v25</small>';
+  if(brand)brand.innerHTML='ГОСНОМЕР<small>ART DECO v26</small>';
   const h1=document.querySelector('.topbar h1');
   if(h1)h1.innerHTML='ГОСНОМЕР <span style="color:var(--acc)">РУЛЕТКА</span>';
   const origSwitch=window.switchScreen;

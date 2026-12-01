@@ -1,9 +1,9 @@
 ГОСНОМЕР: РУЛЕТКА — АВТООБНОВЛЕНИЕ
 ====================================
 
-1. Установи APK: GosNomer-Ruletka-v25.0.apk
+1. Установи APK: GosNomer-Ruletka-v26.0.apk
 
-2. В APK v25.0 адрес обновлений уже прописан:
+2. В APK v26.0 адрес обновлений уже прописан:
    https://raw.githubusercontent.com/fronik3/gosnomer-ruletka/main/update.json
 
 3. Если у тебя старая версия:
