@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ГосНомер: Рулетка — PC версия v27</title>
+<title>ГосНомер: Рулетка — PC версия v28</title>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; color:#fff; font-family:'Segoe UI',Tahoma,sans-serif;
@@ -1328,7 +1328,7 @@
 </head>
 <body data-screen="spin">
 <div class="sidebar">
-  <div class="brand">ГОСНОМЕР<small>ART DECO v27</small></div>
+  <div class="brand">ГОСНОМЕР<small>ART DECO v28</small></div>
   <button class="side-btn active" data-go="spin">🏠 Крутка</button>
   <button class="side-btn" data-go="market">📈 Рынок</button>
   <button class="side-btn" data-go="dealers">🚗 Дилеры</button>
@@ -1382,17 +1382,6 @@
       <button id="x10Btn" class="wide-btn blue">×10 КРУТОК</button>
     </div>
 
-    <div class="sec">
-      <div class="sec-title">Фарм гарантированных круток <span class="muted">— бесплатно</span></div>
-      <div class="rowline"><span>🔵 Редкий</span><span id="farmRareText">0 / 10</span></div>
-      <div class="bar"><div id="farmRareBar"></div></div>
-      <button id="rareBtn" class="wide-btn blue">🔵 РЕДКИЙ — ещё 10 круток</button>
-      <div class="rowline"><span>🟣 Эпический+</span><span id="farmEpicText">0 / 25</span></div>
-      <div class="bar"><div id="farmEpicBar"></div></div>
-      <button id="epicBtn" class="wide-btn purple">🟣 ЭПИК+ — ещё 25 круток</button>
-      <div class="rowline"><span>До гарантированного эпика</span><span id="pityText">20</span></div>
-      <div class="bar"><div id="pityBar"></div></div>
-    </div>
     <div class="sec">
       <div class="sec-title">Магазин номеров</div>
       <div class="muted" style="margin-top:6px">Магазин номеров закрыт. Редкие, эпические и ГОС — только крутка и фарм.</div>
@@ -1637,7 +1626,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='27.0';
+const APP_VERSION='28.0';
 const DEV_MODE=false;
 const PROF_KEY='nomerspin_pc_v8_profiles', CUR_KEY='nomerspin_pc_v8_current';
 const SPIN_COST=10000, PRICE_RARE=50000, PRICE_EPIC=200000;
@@ -1701,11 +1690,11 @@ const EXCLUSIVE_CARS=[
 const CAR_SPIN_COST=1000000;
 const PHONE_COST=100000;
 const PHONE_RARITIES=[
-  {id:'bronze', name:'Бронзовые', color:'#cd7f32', min:100000, max:300000},
-  {id:'silver', name:'Серебряные', color:'#c0c8d4', min:300000, max:1000000},
-  {id:'gold', name:'Золотые', color:'#ffd257', min:1000000, max:5000000},
-  {id:'platinum', name:'Платиновые', color:'#00f0ff', min:5000000, max:30000000},
-  {id:'diamond', name:'Бриллиантовые', color:'#ff5ec4', min:30000000, max:150000000}
+  {id:'bronze', name:'Бронзовые', color:'#cd7f32', min:10000, max:30000},
+  {id:'silver', name:'Серебряные', color:'#c0c8d4', min:30000, max:100000},
+  {id:'gold', name:'Золотые', color:'#ffd257', min:100000, max:500000},
+  {id:'platinum', name:'Платиновые', color:'#00f0ff', min:500000, max:3000000},
+  {id:'diamond', name:'Бриллиантовые', color:'#ff5ec4', min:3000000, max:15000000}
 ];
 const UNIQUE_CARS=[
   {id:'bmw_toilet',name:'Туалет BMW',ico:'🚽',price:25000000,weight:12,gold:false,joke:'Самый дорогой санузел в гараже'},
@@ -1953,16 +1942,6 @@ function render(){
   $('unique').textContent=items.length;$('rare').textContent=state.rare;
   if(devInfinite&&state.cash<100000)state.cash=1000000000;
   $('cash').textContent='💰 '+fmt(state.cash)+' ₽';$('rankNow').textContent='Ранг: '+rankNow();
-  const fr=state.farm.rare,fe=state.farm.epic;
-  $('farmRareText').textContent=fr>=FARM.RARE?'ГОТОВО!':fr+' / '+FARM.RARE;
-  $('farmEpicText').textContent=fe>=FARM.EPIC?'ГОТОВО!':fe+' / '+FARM.EPIC;
-  $('farmRareBar').style.width=Math.min(100,fr/FARM.RARE*100)+'%';
-  $('farmEpicBar').style.width=Math.min(100,fe/FARM.EPIC*100)+'%';
-  $('pityText').textContent=(20-state.pity);$('pityBar').style.width=(state.pity/20*100)+'%';
-  $('rareBtn').disabled=fr<FARM.RARE;$('epicBtn').disabled=fe<FARM.EPIC;
-  $('rareBtn').textContent=fr>=FARM.RARE?'🔵 ЗАБРАТЬ РЕДКИЙ (бесплатно)':'🔵 РЕДКИЙ — ещё '+(FARM.RARE-fr)+' круток';
-  $('epicBtn').textContent=fe>=FARM.EPIC?'🟣 ЗАБРАТЬ ЭПИК+ (бесплатно)':'🟣 ЭПИК+ — ещё '+(FARM.EPIC-fe)+' круток';
-  ['rareBtn','epicBtn'].forEach(id=>$(id).classList.toggle('ready',!$(id).disabled));
   $('spinBtn').disabled=state.cash<SPIN_COST;
   $('widgetSpins').textContent='Круток: '+state.spins+'   Номеров: '+items.length+'   💰'+fmt(state.cash);
   $('rankList').innerHTML=RANKS.map(r=>{const d=r.done(state);
@@ -2328,7 +2307,7 @@ function sfx(name){
 function beep(rare){sfx(rare?'rare':'click');}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(['spinBtn','x10Btn','autoBtn','phoneBuyBtn','carSpinBtn','rareBtn','epicBtn'].includes(b.id))return;
+  if(['spinBtn','x10Btn','autoBtn','phoneBuyBtn','carSpinBtn'].includes(b.id))return;
   sfx('click');
 },true);
 let modFxTimer=null;
@@ -2364,7 +2343,7 @@ $('primeClose').onclick=()=>$('primeOverlay').classList.remove('show');
 let busy=false;
 function doSpin(force,farmKey){if(busy)return;
   if(farmKey){const v=state.farm[farmKey],t=FARM[farmKey.toUpperCase()];if(v<t){toast('Фарм ещё не готов');return;}state.farm[farmKey]=0;save();}
-  busy=true;$('spinBtn').disabled=true;$('rareBtn').disabled=true;$('epicBtn').disabled=true;beep(false);
+  busy=true;$('spinBtn').disabled=true;beep(false);
   const delay=state.settings.speed,steps=delay<=30?9:delay>=90?24:16;let i=0;
   const timer=setInterval(()=>{
     if(i<steps){$('plateWrap').innerHTML=plateHtml({text:letter()+digits(3,false)+letter()+letter(),region:String(10+rnd(89)),key:'COMMON'},false);if(i%2===0)sfx('spin');i++;}
@@ -2404,8 +2383,6 @@ function updateJob(){const b=$('jobBtn');if(!b)return;const left=15000-(Date.now
 $('jobBtn').onclick=doJob;
 setInterval(updateJob,1000);updateJob();
 $('spinBtn').onclick=trySpin;$('widgetSpin').onclick=trySpin;
-$('rareBtn').onclick=()=>doSpin('RARE','rare');
-$('epicBtn').onclick=()=>doSpin('EPIC','epic');
 $('sellDups').onclick=()=>{Object.keys(state.collection).forEach(k=>{const c=state.collection[k];if(!state.favorites.includes(k)&&c.n>1)sell(k,c.n-1);});};
 $('sellAll').onclick=()=>{if(confirm('Продать всё, кроме избранного?'))sellAllItems();};
 $('setSound').onchange=e=>{state.settings.sound=e.target.checked;save();};
@@ -2478,7 +2455,7 @@ function makePhone(){
   else if(pickP.id==='pairs'||pickP.id==='triples'||pickP.id==='vanity')rar=weighted({bronze:.32,silver:.64,gold:.04});
   else rar=weighted({bronze:.99,silver:.01});
   let price=rar.min+rnd(rar.max-rar.min+1);
-  if(top){rar=PHONE_RARITIES[4];price=150000000;}
+  if(top){rar=PHONE_RARITIES[4];price=15000000;}
   return {number:phoneFormat(s),pattern:pickP.label,rarity:rar.id,rarityName:rar.name,color:rar.color,price,id:Date.now()+rnd(1000)};
 }
 function renderPhone(){
@@ -2786,7 +2763,7 @@ setInterval(()=>{tickMarket();render();renderPhone();},12000);
   });
   syncHud();
   const brand=document.querySelector('.sidebar .brand');
-  if(brand)brand.innerHTML='ГОСНОМЕР<small>ART DECO v27</small>';
+  if(brand)brand.innerHTML='ГОСНОМЕР<small>ART DECO v28</small>';
   const h1=document.querySelector('.topbar h1');
   if(h1)h1.innerHTML='ГОСНОМЕР <span style="color:var(--acc)">РУЛЕТКА</span>';
   const origSwitch=window.switchScreen;
